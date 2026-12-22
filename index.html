@@ -168,6 +168,17 @@ header{position:fixed;z-index:20;top:14px;left:0;right:0;padding:0 16px;pointer-
 .com label{display:grid;gap:7px;font-size:15px;font-weight:600}
 .com input:not([type=checkbox]),.com select{width:100%;height:52px;padding:0 16px;border:1px solid #B99F98;border-radius:12px;background:#fff;color:var(--bordo);font:400 17px 'Inter Tight',system-ui,sans-serif}
 .com input:focus-visible,.com select:focus-visible{outline:3px solid #C04A74;outline-offset:1px}
+.com fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.com legend{font-size:15px;font-weight:600;padding:0;margin-bottom:7px}
+.com fieldset label{position:relative;display:block;cursor:pointer}
+.com fieldset input[type=radio]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.com fieldset span{display:grid;place-items:center;height:48px;border:1px solid #B99F98;border-radius:12px;background:#fff;font-weight:400;font-size:17px}
+.com fieldset input:checked+span{background:var(--bordo);border-color:var(--bordo);color:var(--off)}
+.com fieldset input:focus-visible+span{outline:3px solid #C04A74;outline-offset:1px}
+.com textarea{width:100%;padding:13px 16px;border:1px solid #B99F98;border-radius:12px;background:#fff;color:var(--bordo);font:400 17px/1.4 'Inter Tight',system-ui,sans-serif;resize:vertical}
+.com textarea:focus-visible{outline:3px solid #C04A74;outline-offset:1px}
+.com small{font-size:14px;font-weight:400;color:var(--sec)}
+.com label[hidden]{display:none}
 .com .ok{grid-template-columns:22px 1fr;gap:12px;font-weight:400;line-height:1.4;color:var(--sec);cursor:pointer}
 .com .ok input{width:22px;height:22px;margin:0;accent-color:var(--bordo)}
 .com .mel{position:absolute;left:-9999px}
@@ -184,7 +195,12 @@ header{position:fixed;z-index:20;top:14px;left:0;right:0;padding:0 16px;pointer-
 <label for="l-nome">Nome<input id="l-nome" name="Nome" autocomplete="name" required maxlength="120"></label>
 <label for="l-email">E-mail<input id="l-email" name="email" type="email" autocomplete="email" required maxlength="160"></label>
 <label for="l-area">Área de atuação<select id="l-area" name="Área de atuação" required><option value="">Selecione</option><option>Medicina</option><option>Biomedicina</option><option>Enfermagem</option><option>Farmácia</option><option>Nutrição</option><option>Odontologia</option><option>Psicologia</option><option>Fisioterapia</option><option>Pesquisa e academia</option><option>Indústria ou gestão em saúde</option><option>Comunicação científica</option><option>Estudante</option><option>Outra</option></select></label>
-<label class="ok" for="l-ok"><input id="l-ok" type="checkbox" name="Autorização" value="Sim, aceita receber contato sobre a Comunidade Out" required><span>Autorizo a Out a usar estes dados para entrar em contato sobre a comunidade. Posso solicitar a exclusão a qualquer momento por e-mail.</span></label>
+<fieldset><legend>Você mora em Porto Alegre?</legend><label><input type="radio" name="poa" value="Sim" required><span>Sim</span></label><label><input type="radio" name="poa" value="Não"><span>Não</span></label></fieldset>
+<fieldset><legend>Tem interesse em eventos presenciais?</legend><label><input type="radio" name="eventos" value="Sim" required><span>Sim</span></label><label><input type="radio" name="eventos" value="Não"><span>Não</span></label></fieldset>
+<label for="l-dieta" id="l-dieta-c" hidden>Tem alguma restrição alimentar? (opcional)<input id="l-dieta" name="dieta" maxlength="200" aria-describedby="l-dieta-n"><small id="l-dieta-n">Usaremos só para organizar os eventos.</small></label>
+<fieldset><legend>Gostaria de dar palestras?</legend><label><input type="radio" name="palestras" value="Sim" required><span>Sim</span></label><label><input type="radio" name="palestras" value="Não"><span>Não</span></label></fieldset>
+<label for="l-tema">Tem alguma sugestão de assunto para a comunidade? (opcional)<textarea id="l-tema" name="tema" rows="3" maxlength="600"></textarea></label>
+<label class="ok" for="l-ok"><input id="l-ok" type="checkbox" name="Autorização" value="Sim, aceita receber contato sobre a Comunidade Out" required><span>Autorizo a Out a usar estes dados para entrar em contato sobre a comunidade e organizar os eventos. Posso solicitar a exclusão a qualquer momento por e-mail.</span></label>
 <input class="mel" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button class="bt" type="submit">Entrar na lista de espera</button>
 <p role="status" id="l-msg"></p>
@@ -272,12 +288,14 @@ scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?
 try{history.replaceState(null,'','#'+t.id)}catch{}}));
 // Lista de espera: grava no Google Formulários da Out, sem sair da página
 const fm=document.getElementById('lista'),ms=document.getElementById('l-msg'),env=fm.querySelector('.bt');
+const dieta=()=>{document.getElementById('l-dieta-c').hidden=fm.elements.eventos.value!=='Sim'};
+fm.addEventListener('change',e=>{if(e.target.name==='eventos')dieta()});
 fm.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(fm));if(d._honey)return;
 env.disabled=true;ms.textContent='Enviando...';
 const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
-try{await fetch('https://docs.google.com/forms/d/e/1FAIpQLSfXNiVtzG_3Can51d_Gb0t77L9vGmpoGqRLCvJM-AM8xdt78g/formResponse',{method:'POST',mode:'no-cors',signal:c.signal,body:new URLSearchParams({'entry.1728963872':d.Nome,'entry.508763046':d.email,'entry.2010560413':d['Área de atuação'],'entry.306536215':'Sim'})});
-fm.reset();ms.textContent='Inscrição enviada. Avisaremos por e-mail assim que a comunidade abrir.'}
-catch{const a=document.createElement('a');a.target='_blank';a.rel='noopener';a.href='https://wa.me/5551995773315?text='+encodeURIComponent('Olá! Gostaria de entrar na lista de espera da Comunidade Out.\n\nNome: '+d.Nome+'\nE-mail: '+d.email+'\nÁrea: '+d['Área de atuação']);a.textContent='envie sua inscrição pelo WhatsApp';ms.replaceChildren('Não foi possível enviar agora. Tente novamente ou ',a,'.')}
+try{await fetch('https://docs.google.com/forms/d/e/1FAIpQLSfXNiVtzG_3Can51d_Gb0t77L9vGmpoGqRLCvJM-AM8xdt78g/formResponse',{method:'POST',mode:'no-cors',signal:c.signal,body:new URLSearchParams({'entry.1728963872':d.Nome,'entry.508763046':d.email,'entry.2010560413':d['Área de atuação'],'entry.43388625':d.poa,'entry.1430134649':d.eventos,'entry.755767565':d.eventos==='Sim'?d.dieta:'','entry.733975089':d.palestras,'entry.1446101936':d.tema,'entry.306536215':'Sim'})});
+fm.reset();dieta();ms.textContent='Inscrição enviada. Avisaremos por e-mail assim que a comunidade abrir.'}
+catch{const a=document.createElement('a');a.target='_blank';a.rel='noopener';a.href='https://wa.me/5551995773315?text='+encodeURIComponent('Olá! Gostaria de entrar na lista de espera da Comunidade Out.\n\nNome: '+d.Nome+'\nE-mail: '+d.email+'\nÁrea: '+d['Área de atuação']+'\nMora em Porto Alegre: '+d.poa+'\nEventos presenciais: '+d.eventos+(d.eventos==='Sim'&&d.dieta?'\nRestrição alimentar: '+d.dieta:'')+'\nDar palestras: '+d.palestras+(d.tema?'\nSugestão de assunto: '+d.tema:''));a.textContent='envie sua inscrição pelo WhatsApp';ms.replaceChildren('Não foi possível enviar agora. Tente novamente ou ',a,'.')}
 clearTimeout(t);env.disabled=false});
 }
 </script>
