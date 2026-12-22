@@ -179,14 +179,14 @@ header{position:fixed;z-index:20;top:14px;left:0;right:0;padding:0 16px;pointer-
 <div class="tx"><span class="br">Em breve</span>
 <h2>Comunidade <i>Out</i></h2>
 <p>Um espaço para profissionais da ciência e da saúde se conectarem, participarem de eventos e palestras e acompanharem as atualizações da área.</p></div>
-<form id="lista" action="https://wa.me/5551995773315" method="GET">
+<form id="lista" action="https://docs.google.com/forms/d/e/1FAIpQLSfXNiVtzG_3Can51d_Gb0t77L9vGmpoGqRLCvJM-AM8xdt78g/viewform" method="GET">
 <h3>Lista de espera</h3>
 <label for="l-nome">Nome<input id="l-nome" name="Nome" autocomplete="name" required maxlength="120"></label>
 <label for="l-email">E-mail<input id="l-email" name="email" type="email" autocomplete="email" required maxlength="160"></label>
 <label for="l-area">Área de atuação<select id="l-area" name="Área de atuação" required><option value="">Selecione</option><option>Medicina</option><option>Biomedicina</option><option>Enfermagem</option><option>Farmácia</option><option>Nutrição</option><option>Odontologia</option><option>Psicologia</option><option>Fisioterapia</option><option>Pesquisa e academia</option><option>Indústria ou gestão em saúde</option><option>Comunicação científica</option><option>Estudante</option><option>Outra</option></select></label>
 <label class="ok" for="l-ok"><input id="l-ok" type="checkbox" name="Autorização" value="Sim, aceita receber contato sobre a Comunidade Out" required><span>Autorizo a Out a usar estes dados para entrar em contato sobre a comunidade. Posso solicitar a exclusão a qualquer momento por e-mail.</span></label>
 <input class="mel" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-<button class="bt" type="submit">Entrar pelo WhatsApp</button>
+<button class="bt" type="submit">Entrar na lista de espera</button>
 <p role="status" id="l-msg"></p>
 </form>
 </div></section>
@@ -270,12 +270,15 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',
 const y=t.id==='inicio'?0:t.getBoundingClientRect().top+scrollY-(t.id==='areas'?120:56);
 scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 try{history.replaceState(null,'','#'+t.id)}catch{}}));
-// Lista de espera: abre o WhatsApp da Out com a inscrição já escrita
-const fm=document.getElementById('lista'),ms=document.getElementById('l-msg');
-fm.addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(fm));if(d._honey)return;
-const u='https://wa.me/5551995773315?text='+encodeURIComponent('Olá! Gostaria de entrar na lista de espera da Comunidade Out.\n\nNome: '+d.Nome+'\nE-mail: '+d.email+'\nÁrea: '+d['Área de atuação']+'\n\nAutorizo o contato da Out sobre a comunidade.');
-const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent='Abrir o WhatsApp';
-ms.replaceChildren('Sua inscrição está escrita no WhatsApp. Falta só tocar em enviar. Não abriu? ',a,'.');window.open(u,'_blank','noopener')});
+// Lista de espera: grava no Google Formulários da Out, sem sair da página
+const fm=document.getElementById('lista'),ms=document.getElementById('l-msg'),env=fm.querySelector('.bt');
+fm.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(fm));if(d._honey)return;
+env.disabled=true;ms.textContent='Enviando...';
+const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+try{await fetch('https://docs.google.com/forms/d/e/1FAIpQLSfXNiVtzG_3Can51d_Gb0t77L9vGmpoGqRLCvJM-AM8xdt78g/formResponse',{method:'POST',mode:'no-cors',signal:c.signal,body:new URLSearchParams({'entry.1728963872':d.Nome,'entry.508763046':d.email,'entry.2010560413':d['Área de atuação'],'entry.306536215':'Sim'})});
+fm.reset();ms.textContent='Inscrição enviada. Avisaremos por e-mail assim que a comunidade abrir.'}
+catch{const a=document.createElement('a');a.target='_blank';a.rel='noopener';a.href='https://wa.me/5551995773315?text='+encodeURIComponent('Olá! Gostaria de entrar na lista de espera da Comunidade Out.\n\nNome: '+d.Nome+'\nE-mail: '+d.email+'\nÁrea: '+d['Área de atuação']);a.textContent='envie sua inscrição pelo WhatsApp';ms.replaceChildren('Não foi possível enviar agora. Tente novamente ou ',a,'.')}
+clearTimeout(t);env.disabled=false});
 }
 </script>
 </body>
